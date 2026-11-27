@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import {mkdtempSync,writeFileSync} from 'node:fs';
+import {randomBytes} from 'node:crypto';
+import {chromium} from '/root/workspace/blob-pop/node_modules/playwright/index.mjs';
+import {createQuestServer} from '../server.mjs';
+const dir=mkdtempSync('/tmp/quest-trace-'),live=!!process.env.QUEST_LIVE_URL;
+const server=live?null:createQuestServer({dataDir:dir,secure:false,rateLimits:false});
+if(server)await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base=(process.env.QUEST_LIVE_URL||'http://127.0.0.1:'+server.address().port).replace(/\/$/,''),origin=new URL(base).origin;
+const options={headless:true,executablePath:'/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome',env:{...process.env,TMPDIR:dir,XDG_CONFIG_HOME:dir+'/config',XDG_CACHE_HOME:dir+'/cache'},args:['--no-sandbox','--disable-dev-shm-usage'],viewport:{width:1280,height:960},reducedMotion:'reduce',colorScheme:'dark'};
+let context=await chromium.launchPersistentContext(dir+'/profile',options),page=context.pages()[0];const errors=[],cases=[];
+const pass=x=>{cases.push(x);console.log('PASS '+x)},cloud=async()=>{const r=await context.request.get(base+'/api/progress');assert.equal(r.status(),200);return r.json()};
+try{
+ const reg=await context.request.post(base+'/api/register',{headers:{Origin:origin},data:{username:'trace_'+Date.now().toString(36),password:randomBytes(24).toString('base64url')}});assert.equal(reg.status(),201);
+ page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/play');await page.waitForSelector('#main');await page.waitForSelector('#boot-screen',{state:'hidden'});
+ await page.waitForFunction(()=>document.querySelector('#sync-status').textContent==='Сохранено в аккаунте');
+ await page.locator('[data-nav="library"]').first().click();await page.waitForFunction(()=>document.querySelector('#sync-status').textContent==='Сохранено в аккаунте');const before=await cloud();
+ await page.locator('[data-trace-catalog]').click();assert((await page.locator('[data-trace-open]').count())>=20);
+ await page.locator('[data-trace-open="digits"]').click();
+ for(let i=0;i<3;i++)await page.locator('[data-trace-action="next"]').click();await page.locator('[data-trace-predict]').check();
+ await page.waitForSelector('.trace-prediction');assert(await page.locator('[data-trace-action="next"]').isDisabled());
+ const expected=await page.evaluate(()=>{
+  const root=document.querySelector('[data-trace]');const p=Number(root.querySelector('.trace-controls output').textContent.split('/')[0])-1;const spec=QuestTrace.registry.get('digits'),next=QuestTrace.run(spec).frames[p+1];const k=Object.keys(next.vars).find(k=>JSON.stringify(next.vars[k])!==JSON.stringify(next.before[k]));return QuestTrace.value(next.vars[k]);
+ });
+ const texts=await page.locator('[data-trace-answer]').allTextContents();const correct=texts.findIndex(s=>s.replace(/^\d\. /,'')===expected);assert(correct>=0);
+ await page.locator('[data-trace-answer="'+((correct+1)%texts.length)+'"]').click();assert(await page.locator('.trace-prediction').textContent().then(s=>s.includes('Пока неверно')));
+ await page.keyboard.press(String(correct+1));assert(await page.locator('.trace-explanation').textContent().then(s=>s.includes('← — запись')));
+ await page.keyboard.press('Home');assert.equal((await page.locator('.trace-controls output').textContent()).trim(),'1 / 17');
+ await page.locator('[data-trace-predict]').uncheck();await page.keyboard.press('ArrowRight');assert.equal((await page.locator('.trace-controls output').textContent()).trim(),'2 / 17');
+ await page.keyboard.press('Space');assert.equal((await page.locator('.trace-controls output').textContent()).trim(),'3 / 17');
+ await page.locator('[data-trace-example]').selectOption('1');assert.equal((await page.locator('.trace-controls output').textContent()).trim(),'1 / 21');
+ for(const width of [320,375,768,1280]){await page.setViewportSize({width,height:950});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'page overflow '+width);assert.equal(await page.locator('#dialog').evaluate(e=>e.scrollWidth>e.clientWidth+1),false,'dialog overflow '+width)}
+ await page.screenshot({path:dir+'/digits-dark.png',fullPage:true});
+ await page.waitForTimeout(800);assert.deepEqual(await cloud(),before,'trainer must not modify cloud revision, XP, active assessment or mastery');
+ pass('catalog, real code execution, prediction checks, keyboard, dark/mobile and progress isolation');
+ await page.keyboard.press('Escape');assert.equal(await page.locator('#dialog').evaluate(d=>d.open),false);
+ const snapshot=await cloud(),q=await page.evaluate(()=>COURSE.questions.find(q=>q.id==='B-2024S-4'));
+ snapshot.state.active={qid:q.id,seed:932891,lessonVersion:2,exerciseFormat:'practice-v2',phase:'original',pick:null,review:false,reviewFailed:false,helped:false,teachFrom:'original',step:0,mistake:false};snapshot.state.chapter=q.chapter;snapshot.state.world='B';
+ const put=await context.request.put(base+'/api/progress',{headers:{Origin:origin},data:{revision:snapshot.revision,state:snapshot.state}});assert.equal(put.status(),200);
+ await page.reload();await page.waitForSelector('[data-action="help"]');assert.equal(await page.locator('[data-trace-open]').count(),0,'no answer exposing trainer before help');
+ await page.locator('[data-action="help"]').click();await page.waitForSelector('[data-trace-open="digits"]');await page.waitForFunction(()=>document.querySelector('#sync-status').textContent==='Сохранено в аккаунте');
+ const stateBefore=await page.evaluate(()=>QuestGame.getState());await page.locator('[data-trace-open="digits"]').click();await page.keyboard.press('ArrowRight');assert.deepEqual(await page.evaluate(()=>QuestGame.getState()),stateBefore);await page.keyboard.press('Escape');
+ pass('additional trainer opens inside B explanation, never leaks into independent assessment or changes attempt');
+ await page.locator('#offline-button').click();await page.waitForSelector('#offline-download:not(:disabled)');await page.locator('#offline-download').click();await page.waitForFunction(()=>document.querySelector('#offline-details').textContent.startsWith('Готово к полёту'),null,{timeout:120000});
+ const status=await page.evaluate(()=>QuestOffline.status());for(const url of ['/trace-engine.js','/trace-basics.js','/trace-search-sort.js','/trace-recursion-structures.js','/trace.css'])assert(status.assets.some(a=>a.url===url));
+ await context.close();context=await chromium.launchPersistentContext(dir+'/profile',{...options,offline:true});await context.setOffline(true);page=context.pages()[0];page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/play');await page.waitForSelector('[data-trace-open="digits"]');await page.waitForSelector('#boot-screen',{state:'hidden'});
+ assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'dark');assert.deepEqual(await page.evaluate(()=>QuestGame.getState()),stateBefore);
+ await page.locator('[data-trace-open="digits"]').click();await page.locator('[data-trace-example]').selectOption('2');await page.keyboard.press('Space');assert(await page.locator('.trace-explanation').textContent().then(s=>s.includes('num')));
+ await page.keyboard.press('Escape');await page.locator('[data-trace-catalog]').click();const recursive=await page.evaluate(()=>[...QuestTrace.registry.values()].find(t=>t.methods.includes('fib-recursion')).id);await page.locator('[data-trace-open="'+recursive+'"]').click();
+ for(let i=0;i<14;i++)await page.keyboard.press('ArrowRight');assert(await page.locator('.trace-stack').textContent().then(s=>s.includes('Стек вызовов')));
+ await page.screenshot({path:dir+'/recursion-offline.png',fullPage:true});assert.deepEqual(await page.evaluate(()=>QuestGame.getState()),stateBefore);
+ pass('download includes all trainers; browser closes and cold-restarts offline with dark theme, exact assessment and executable recursion');
+ assert.deepEqual(errors,[]);writeFileSync(dir+'/report.json',JSON.stringify({passed:true,live,cases,errors},null,2));console.log(JSON.stringify({passed:true,evidence:dir,cases}));
+}finally{await context.close();if(server)await new Promise(r=>server.close(r))}

@@ -1,0 +1,124 @@
+/* The task is the page. Secondary interface follows it in DOM and tab order. */
+body>.account-bar{display:none}
+.quest-sidebar-layout{padding-left:244px}
+.quest-sidebar-layout .layout{display:block;min-height:100dvh}
+.quest-sidebar-layout .topbar,.quest-sidebar-layout .mobile-nav{display:none}
+#quest-sidebar{position:fixed;inset:0 auto 0 0;width:244px;height:100dvh;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:20px 16px;gap:18px;background:var(--dark);color:#d4e3c7;border-right:1px solid var(--line);z-index:60}
+.sidebar-brand{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sidebar-brand .quest-brand{display:flex;align-items:center;gap:8px;font-size:18px}
+.sidebar-brand .quest-brand span{margin:0;font-size:8px;letter-spacing:1px;padding:5px}
+.sidebar-brand img{flex:none}
+.sidebar-close,.sidebar-trigger{border:1px solid var(--line);background:var(--pale);color:var(--ink);border-radius:8px;min-height:44px;min-width:44px;font-size:22px;padding:8px;line-height:1}
+.sidebar-close,.sidebar-trigger,.sidebar-backdrop,.sidebar-edge{display:none}
+.sidebar-collapse{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;padding:10px;border:1px solid #647d66;border-radius:8px;background:transparent;color:#d4e3c7}
+.sidebar-collapse svg{pointer-events:none}
+.sidebar-trigger{position:relative}
+body:has(#sync-status[data-state=error]) .sidebar-trigger::after{content:'';position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:#d79c55}
+.sidebar-status .top-status{display:flex;justify-content:space-between;gap:8px}
+.sidebar-status .top-status>span{font-size:12px;color:#d4e3c7;display:flex;align-items:center;gap:6px}
+.sidebar-status .top-status .sound{width:44px;height:44px;color:#d4e3c7;border:1px solid #647d66;background:transparent}
+.sidebar-counts{margin:8px 0 0;font-size:12px;line-height:1.7;color:#adc2b5}
+#quest-sidebar .rail{position:static;width:auto;height:auto;display:flex;align-items:stretch;gap:6px;padding:0;background:transparent;touch-action:pan-y}
+#quest-sidebar .nav-icon{width:100%;min-height:48px;height:auto;display:flex;align-items:center;gap:12px;padding:12px;color:#d4e3c7;font-size:14px;text-align:left}
+#quest-sidebar .nav-icon .icon{flex:none;width:20px;height:20px}
+#quest-sidebar .rail-bottom{margin-top:12px;border-top:1px solid #647d66;border-radius:0}
+#quest-sidebar .account-bar{position:static;display:grid;grid-template-columns:44px minmax(0,1fr);min-height:0;margin-top:auto;background:transparent;gap:8px;padding:16px 0 0;border-top:1px solid #647d66;color:#d4e3c7}
+#quest-sidebar .account-bar button{min-height:44px;max-width:none;width:100%;padding:10px;font-size:13px}
+#quest-sidebar .account-bar .theme-toggle{grid-column:1;grid-row:1;width:44px;height:44px}
+#quest-sidebar #offline-button{grid-column:2;grid-row:1}
+#quest-sidebar #account-button{grid-column:1/-1;grid-row:2}
+#quest-sidebar #sync-status{grid-column:1/-1;grid-row:3;font-size:12px;line-height:1.6;margin:0;text-align:left;max-width:none;overflow-wrap:break-word}
+html[data-theme=dark] #quest-sidebar{background:#050908}
+html:has(.quest-sidebar-layout){scroll-padding-top:12px}
+@media(min-width:721px) and (min-height:501px), (min-width:961px){
+ body.sidebar-compact{padding-left:76px}
+ body.sidebar-compact #quest-sidebar{width:76px;padding-inline:12px;gap:12px}
+ body.sidebar-compact .sidebar-brand{flex-direction:column;gap:8px}
+ body.sidebar-compact .sidebar-brand .quest-brand{font-size:0;gap:0;min-width:44px;min-height:44px;justify-content:center}
+ body.sidebar-compact .sidebar-brand .quest-brand span,body.sidebar-compact .sidebar-status .top-status>span,body.sidebar-compact .sidebar-counts{display:none}
+ body.sidebar-compact .sidebar-status .top-status{justify-content:center}
+ body.sidebar-compact .sidebar-collapse svg{transform:rotate(180deg)}
+ body.sidebar-compact #quest-sidebar .nav-icon{justify-content:center;padding:12px;min-width:44px}
+ body.sidebar-compact #quest-sidebar .nav-icon>span{display:none}
+ body.sidebar-compact #quest-sidebar .account-bar{grid-template-columns:1fr;padding-top:12px;gap:8px}
+ body.sidebar-compact #quest-sidebar :is(.theme-toggle,#offline-button,#account-button,#sync-status){grid-column:1;grid-row:auto;width:100%;max-width:none}
+ body.sidebar-compact #quest-sidebar :is(#offline-button,#account-button){font-size:0;min-width:44px;height:44px;display:grid;place-items:center}
+ body.sidebar-compact #quest-sidebar :is(#offline-button,#account-button)::before{content:'';width:20px;height:20px;background:currentColor;mask:no-repeat center/contain}
+ body.sidebar-compact #quest-sidebar #offline-button::before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5'/%3E%3C/svg%3E")}
+ body.sidebar-compact #quest-sidebar #account-button::before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 22v-3a8 8 0 0 1 16 0v3'/%3E%3C/svg%3E")}
+ body.sidebar-compact #quest-sidebar #sync-status{font-size:0;line-height:0;min-height:10px;text-align:center;overflow:hidden}
+ body.sidebar-compact #quest-sidebar #sync-status::before{content:'';display:inline-block;width:8px;height:8px;margin:0;border-radius:50%;background:#cee68b}
+ body.sidebar-compact #quest-sidebar #sync-status[data-state=error]::before{background:#f0b39b}
+}
+body[data-quest-view=mission] .topbar,body[data-quest-view=mission] .mobile-nav{display:none}
+body[data-quest-view=mission] .main{padding-top:12px}
+body[data-quest-view=mission] .lesson-grid{display:block;padding-bottom:0;max-width:920px;margin-inline:auto}
+body[data-quest-view=mission] .question-top{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line)}
+body[data-quest-view=mission] .question-top h1{flex:1;min-width:0;margin:0;font-size:16px;line-height:1.4;letter-spacing:0}
+.question-top .back,.focus-tools-link,.focus-original{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:8px;background:var(--pale);color:var(--ink);font-size:14px;text-decoration:none;padding:8px}
+.question-top .back{font-size:23px;transform:none}
+.focus-original{font-size:12px;padding-inline:10px}
+.focus-tools-link{position:relative;font-size:25px;line-height:1}
+body[data-quest-view=mission] .question-body{padding:0 20px 16px}
+body[data-quest-view=mission] .original-text{margin:12px 0;font-size:15px;line-height:1.65;max-height:none;padding:0;border:0;background:transparent;border-radius:0;overflow:visible}
+body[data-quest-view=mission] .question-prompt{font-size:15px;line-height:1.7;margin:12px 0}
+.focus-prose{font-family:inherit;white-space:normal;word-break:normal;overflow-wrap:break-word;hyphens:none;margin:0 0 12px}
+.focus-prose:last-child{margin-bottom:0}
+body[data-quest-view=mission] .original-text{font-family:inherit;white-space:normal;overflow-wrap:normal}
+.focus-structured{font:14px/1.7 ui-monospace,Consolas,monospace;white-space:pre;word-break:normal;overflow-wrap:normal;overflow-x:auto;overscroll-behavior-x:contain;margin:12px 0;padding:12px;background:var(--pale);border-radius:8px;max-width:100%;tab-size:4}
+body[data-quest-view=mission] .choice-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+body[data-quest-view=mission] .choices{margin-top:14px}
+body[data-quest-view=mission] .choice{font-size:14px;line-height:1.5;min-height:52px;padding:12px}
+.choice-short{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choice-letters{grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-quest-view=mission] .choice-letters .choice{align-items:center;justify-content:center;gap:6px;padding:10px 4px}
+body[data-quest-view=mission] .choice-letters .key{width:22px;height:22px;flex-basis:22px}
+body[data-quest-view=mission] .question-footer{display:flex;align-items:stretch;flex-wrap:nowrap;gap:8px;padding:10px 20px}
+body[data-quest-view=mission] .question-footer .primary{flex:1;min-height:48px;font-size:14px;padding:12px}
+body[data-quest-view=mission] .question-footer .quiet{flex:1;max-width:none;min-height:48px;font-size:12px;padding:10px}
+.question-reference{padding:0 20px 12px;border-top:1px solid var(--line)}
+.question-reference .source-line{margin:8px 0;gap:6px 12px}
+.question-reference .image-thumbs{margin:6px 0}
+.lesson-tools{max-width:920px;margin:20px auto 0;padding:16px 0;border-top:1px solid var(--line);scroll-margin-top:12px}
+.lesson-topic{font-size:16px;line-height:1.5;margin:0 0 8px;color:var(--muted)}
+.lesson-tools>.overline{font-size:10px;line-height:1.6;margin:8px 0 12px}
+.lesson-tools .lesson-heading{margin:12px 0;min-height:44px}
+.lesson-tools .steps-bar{margin:12px 0 20px}
+.lesson-tools .mission-aside{position:static;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;margin:0 0 16px;gap:8px}
+.lesson-tools .mission-aside button{min-height:44px;margin:0;font-size:13px;flex:1;min-width:140px}
+body[data-quest-view=mission] .quest-action-dock{bottom:0;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+body[data-quest-view=mission] .quest-action-dock [data-quest-dock=submit]{flex:1.2}
+body[data-quest-view=mission] .quest-action-dock [data-quest-dock=help]{font-size:12px}
+body[data-quest-view=mission] .question-footer,body[data-quest-view=mission] .lab-controls{scroll-margin-bottom:82px}
+body[data-quest-view=mission] .task-recap,body[data-quest-view=mission] .trace-launch{margin-top:16px}
+@media(max-width:720px), (max-width:960px) and (max-height:500px){
+ .quest-sidebar-layout{padding-left:0}
+ body.sidebar-compact{padding-left:0}
+ .sidebar-collapse{display:none}
+ #quest-sidebar{width:min(300px,calc(100vw - 44px));visibility:hidden;transform:translateX(-100%);transition:transform .18s ease,visibility .18s;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));touch-action:pan-y}
+ #quest-sidebar[data-open=true]{visibility:visible;transform:translateX(0)}
+ .sidebar-close,.sidebar-trigger{display:inline-flex;align-items:center;justify-content:center;flex:none}
+ .sidebar-close{background:transparent;color:#d4e3c7;border-color:#647d66}
+ .sidebar-backdrop{position:fixed;inset:0;width:100%;height:100dvh;background:#05110bb3;border:0;z-index:59}
+ .sidebar-open .sidebar-backdrop{display:block}
+ .sidebar-open{overflow:hidden}
+ .sidebar-open .quest-action-dock{display:none!important}
+ .sidebar-edge{display:block;position:fixed;inset:0 auto 0 0;width:10px;touch-action:pan-y;z-index:45}
+ body:has(dialog[open]) .sidebar-edge,.sidebar-open .sidebar-edge{display:none}
+ .main>.sidebar-trigger{margin-bottom:12px}
+ body[data-quest-view=mission] .question-top .back{display:none}
+ html:has(.quest-sidebar-layout){scroll-padding-top:12px;scroll-padding-bottom:82px}
+ .quest-sidebar-layout .main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+ body[data-quest-view=mission] .main{padding:8px 10px calc(86px + env(safe-area-inset-bottom));padding-top:max(8px,env(safe-area-inset-top))}
+ body[data-quest-view=mission] .question-top{padding:4px 8px;gap:4px}
+ body[data-quest-view=mission] .question-top h1{font-size:15px}
+ body[data-quest-view=mission] .question-body{padding:0 14px 14px}
+ body[data-quest-view=mission] .original-text{font-size:15px;line-height:1.65}
+ body[data-quest-view=mission] .choice{font-size:14px;min-height:52px;padding:12px 10px;gap:8px}
+ body[data-quest-view=mission] .question-footer{padding:10px 14px}
+ body[data-quest-view=mission] .question-footer .primary{font-size:13px}
+ body[data-quest-view=mission] .question-footer .quiet{font-size:12px;flex:.85}
+ .question-reference{padding-inline:14px}.lesson-tools{margin-top:16px;padding:12px 4px}
+ body[data-quest-view=mission] .quest-action-dock{padding-inline:14px}
+ body[data-quest-view=mission] .quest-action-dock{display:flex}
+}

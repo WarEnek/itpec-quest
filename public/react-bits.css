@@ -1,0 +1,28 @@
+/* SpotlightCard layers adapted from React Bits; see /react-bits.LICENSE.txt. */
+.rb-spotlight{position:relative;isolation:isolate}
+.rb-spotlight-light,.rb-spotlight-edge{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0}
+.rb-spotlight-light{z-index:-1}
+.rb-spotlight-edge{z-index:1;padding:1px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.rb-click-spark{position:fixed;display:block;z-index:120;pointer-events:none}
+html[data-quest-motion=off] .rb-spotlight-light,html[data-quest-motion=off] .rb-spotlight-edge,html[data-quest-motion=off] .rb-click-spark{display:none}
+@media(prefers-reduced-motion:reduce){.rb-spotlight-light,.rb-spotlight-edge,.rb-click-spark{display:none}}
+/* Finite, local feedback. Reading surfaces never enter, fade or move. */
+.rb-island-ripple{pointer-events:none;transform-box:fill-box;transform-origin:center}
+.module-row{transition:border-color .18s,background-color .18s,box-shadow .18s}
+.module-row:hover{border-color:#95ad79;box-shadow:0 5px 16px #315f4a12}
+.module-row.active{box-shadow:0 0 0 3px #9ab87918}
+#app button:focus-visible,#app select:focus-visible,.quest-action-dock button:focus-visible{outline:3px solid #6c914c;outline-offset:4px}
+.choice.selected{background:#f0f7e8;border-color:#719750;box-shadow:inset 3px 0 0 #719750,0 3px 12px #315f4a0a}
+.choice.selected .key{background:#315f4a;color:#f5f9e8}
+.choice:focus-visible{outline-offset:2px}
+.primary{position:relative;isolation:isolate;overflow:hidden}
+.primary::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,#ffffff15 48%,transparent 65%);transform:translateX(-115%)}
+@media(hover:hover) and (pointer:fine){html[data-quest-motion=on] .primary:hover::before{animation:quest-action-shine .6s ease-out 1}}
+html[data-quest-motion=on] .primary:focus-visible::before{animation:quest-action-shine .6s ease-out 1}
+@keyframes quest-action-shine{to{transform:translateX(115%)}}
+.quest-action-dock{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:45;display:none;gap:10px;padding:10px 14px;background:#f7f8f2f5;border-top:1px solid #d8e4cf;box-shadow:0 -5px 20px #254a3510}
+.quest-action-dock[hidden]{display:none!important}
+html:has(dialog[open]) .quest-action-dock{display:none!important}
+.quest-action-dock button{min-width:0;min-height:46px;flex:1;font-size:12px;line-height:1.4}
+.quest-action-dock .quiet{padding:8px}
+@media(max-width:720px){.quest-action-dock{display:flex}.question-footer,.lab-controls{scroll-margin-bottom:145px}.lesson-grid{padding-bottom:72px}.mobile-nav{padding-bottom:env(safe-area-inset-bottom);height:calc(62px + env(safe-area-inset-bottom))}}

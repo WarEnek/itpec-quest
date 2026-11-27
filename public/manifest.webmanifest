@@ -1,0 +1,12 @@
+{
+ "id":"/play",
+ "name":"ITPEC Quest · A + B",
+ "short_name":"ITPEC Quest",
+ "lang":"ru",
+ "start_url":"/play",
+ "scope":"/",
+ "display":"standalone",
+ "background_color":"#f7f8f2",
+ "theme_color":"#163238",
+ "icons":[{"src":"/favicon.svg?v=1","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}

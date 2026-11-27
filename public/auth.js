@@ -1,0 +1,18 @@
+(()=>{
+  const $=id=>document.getElementById(id);let mode='login',busy=false,recovery=null;
+  function setMode(next){mode=next;$('form-title').textContent=mode==='register'?'Твоя экспедиция начинается.':mode==='recover'?'Вернём доступ.':'С возвращением.';$('form-hint').textContent=mode==='register'?'Придумай логин и пароль. Регистрация займёт один шаг, подтверждать почту не нужно.':mode==='recover'?'Введи логин, резервный код и новый пароль. Прогресс останется прежним.':'Войди — твои острова и незавершённая задача будут на месте.';$('auth-submit').textContent=mode==='register'?'Создать аккаунт →':mode==='recover'?'Восстановить доступ →':'Продолжить экспедицию →';$('login-tab').classList.toggle('active',mode==='login');$('register-tab').classList.toggle('active',mode==='register');$('recovery-field').hidden=mode!=='recover';$('recovery-code').required=mode==='recover';$('password').autocomplete=mode==='login'?'current-password':'new-password';$('password-label').textContent=mode==='recover'?'Новый пароль':'Пароль';$('auth-error').textContent='';$('recover-toggle').textContent=mode==='recover'?'Вернуться ко входу':'Не помню пароль';}
+  $('login-tab').onclick=()=>!busy&&setMode('login');$('register-tab').onclick=()=>!busy&&setMode('register');$('recover-toggle').onclick=()=>!busy&&setMode(mode==='recover'?'login':'recover');
+  $('show-password').onclick=()=>{const show=$('password').type==='password';$('password').type=show?'text':'password';$('show-password').textContent=show?'Скрыть':'Показать';$('show-password').setAttribute('aria-pressed',show);};
+  $('auth-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('auth-submit').disabled=true;$('auth-error').textContent='';try{
+    const response=await fetch('/api/'+mode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('username').value,password:$('password').value,recoveryCode:$('recovery-code').value})});
+    const data=await response.json();if(!response.ok)throw Error(data.error||'Не удалось войти.');$('password').value='';
+    if(data.recoveryCode){recovery={username:data.user.username,code:data.recoveryCode};$('auth-forms').hidden=true;$('recovery-result').hidden=false;$('new-recovery-code').textContent=recovery.code;$('download-recovery').focus();}
+    else location.replace('/play');
+  }catch(err){$('auth-error').textContent=err.message==='Failed to fetch'?'Нет связи с сервером. Проверь интернет и попробуй ещё раз.':err.message;}finally{busy=false;$('auth-submit').disabled=false;}};
+  $('saved-code').onchange=()=>{$('enter-game').classList.toggle('disabled',!$('saved-code').checked);$('enter-game').setAttribute('aria-disabled',!$('saved-code').checked);};
+  $('enter-game').onclick=e=>{if(!$('saved-code').checked)e.preventDefault()};
+  $('download-recovery').onclick=()=>{const url=URL.createObjectURL(new Blob([`ITPEC Quest\nАдрес: ${location.origin}\nЛогин: ${recovery.username}\nКод восстановления: ${recovery.code}\n\nХрани в секрете. Код позволяет заменить пароль.\n`],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='itpec-quest-recovery.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  // The same page also handles expired sessions, without guessing which account owns a local save.
+  QuestOffline.resume().then(saved=>{if(saved){$('offline-entry').hidden=false;$('offline-entry').textContent='Продолжить · '+saved.user.username;$('offline-entry-note').hidden=false;$('offline-entry-note').textContent='Курс скачан на это устройство. Можно открыть без интернета.'}}).catch(()=>{});
+  fetch('/api/session').then(r=>{if(r.ok&&!busy&&!$('username').value)location.replace('/play')}).catch(()=>{});
+})();

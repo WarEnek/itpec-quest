@@ -1,0 +1,12 @@
+data/
+public/game.js
+public/course.js
+public/game.css
+node_modules/
+.env
+.env.*
+!.env.example
+test-results/
+*.sqlite*
+core
+core.*
